@@ -35,11 +35,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { sendWeb3Form } from "@/lib/web3forms";
 import { SERVICE_OPTIONS, SHOP } from "./shop";
 
 const bookingSchema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
   phone: z.string().trim().min(7, "Enter a valid phone number"),
+  email: z.string().trim().email("Enter a valid email").or(z.literal("")),
   vehicle: z.string().trim().min(2, "Enter year, make and model"),
   service: z.string().min(1, "Select a service"),
   date: z.date({ required_error: "Pick a date" }),
@@ -55,7 +57,16 @@ function getTimeSlots(date: Date | undefined): string[] {
   const day = getDay(date);
   if (day === 0) return [];
   if (day === 6) {
-    return ["7:00 AM", "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM"];
+    return [
+      "7:00 AM",
+      "8:00 AM",
+      "9:00 AM",
+      "10:00 AM",
+      "11:00 AM",
+      "12:00 PM",
+      "1:00 PM",
+      "2:00 PM",
+    ];
   }
   return [
     "7:00 AM",
@@ -81,6 +92,7 @@ export function BookAppointmentDialog({ trigger }: { trigger: ReactNode }) {
     defaultValues: {
       name: "",
       phone: "",
+      email: "",
       vehicle: "",
       service: "",
       time: "",
@@ -93,25 +105,34 @@ export function BookAppointmentDialog({ trigger }: { trigger: ReactNode }) {
 
   const onSubmit = async (values: BookingValues) => {
     setSubmitting(true);
-    
-    const text = `Hi, I'd like to book an appointment.
-Name: ${values.name}
-Phone: ${values.phone}
-Vehicle: ${values.vehicle}
-Service: ${values.service}
-Date: ${format(values.date, "EEEE, MMM d")}
-Time: ${values.time}
-${values.notes ? `Notes: ${values.notes}` : ''}`;
+    const day = format(values.date, "EEEE, MMM d");
 
-    const cleanPhone = SHOP.phone.replace(/\D/g, "");
-    window.open(`https://wa.me/1${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank");
-
-    setSubmitting(false);
-    toast.success("Ready to book", {
-      description: `Opening WhatsApp to confirm your appointment for ${values.service}.`,
-    });
-    form.reset();
-    setOpen(false);
+    try {
+      await sendWeb3Form({
+        subject: `New booking: ${values.service} — ${values.name}, ${day} ${values.time}`,
+        name: values.name,
+        email: values.email,
+        fields: {
+          phone: values.phone,
+          vehicle: values.vehicle,
+          service: values.service,
+          date: day,
+          time: values.time,
+          notes: values.notes,
+        },
+      });
+      toast.success("Booking request sent", {
+        description: `We'll confirm your ${values.service} appointment shortly.`,
+      });
+      form.reset();
+      setOpen(false);
+    } catch (error: unknown) {
+      toast.error("Couldn't send your request", {
+        description: `Please try again or call ${SHOP.phoneDisplay}.`,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -161,6 +182,20 @@ ${values.notes ? `Notes: ${values.notes}` : ''}`;
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email (optional)</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="you@email.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

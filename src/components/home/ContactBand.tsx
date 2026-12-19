@@ -1,32 +1,44 @@
 import { useState, type FormEvent } from "react";
 import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
+import { sendWeb3Form } from "@/lib/web3forms";
 import { Reveal } from "./Reveal";
 import { SHOP } from "./shop";
 
 export function ContactBand() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-    
-    const text = `Hi, I'd like to request a callback.
-Name: ${String(data["name"] || "")}
-Email: ${String(data["email"] || "")}
-Phone: ${String(data["phone"] || "")}
-Vehicle: ${String(data["vehicle"] || "")}
-Issue: ${String(data["issue"] || "")}`;
+    const formEl = e.currentTarget;
+    const data = Object.fromEntries(new FormData(formEl).entries());
+    const text = (key: string): string => String(data[key] ?? "");
 
-    const cleanPhone = SHOP.phone.replace(/\D/g, "");
-    window.open(`https://wa.me/1${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank");
-
-    setSent(true);
-    toast.success("Request ready to send", {
-      description: `Opening WhatsApp to send your message to ${SHOP.phoneDisplay}.`,
-    });
-    e.currentTarget.reset();
+    setSending(true);
+    try {
+      await sendWeb3Form({
+        subject: `Callback request — ${text("name")}`,
+        name: text("name"),
+        email: text("email"),
+        fields: {
+          phone: text("phone"),
+          vehicle: text("vehicle"),
+          issue: text("issue"),
+        },
+      });
+      setSent(true);
+      toast.success("Request sent", {
+        description: "Thanks — we'll get back to you during shop hours.",
+      });
+      formEl.reset();
+    } catch (error: unknown) {
+      toast.error("Couldn't send your request", {
+        description: `Please try again or call ${SHOP.phoneDisplay}.`,
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -113,9 +125,10 @@ Issue: ${String(data["issue"] || "")}`;
               </div>
               <button
                 type="submit"
-                className="brand-gradient group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                disabled={sending}
+                className="brand-gradient group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-70"
               >
-                {sent ? "Send another request" : "Request a callback"}
+                {sending ? "Sending…" : sent ? "Send another request" : "Request a callback"}
                 <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
