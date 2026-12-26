@@ -44,7 +44,7 @@ function ContactPage() {
         title="Contact"
         description="Reach the shop directly, or send us the details and we'll call you back."
       />
-      <ContactBand />
+      <ContactBand showWalkInNote />
 
       <section className="pb-20 sm:pb-28">
         <Reveal className="mx-auto max-w-7xl px-4 sm:px-6">

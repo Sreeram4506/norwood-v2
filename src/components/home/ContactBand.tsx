@@ -5,7 +5,11 @@ import { sendWeb3Form } from "@/lib/web3forms";
 import { Reveal } from "./Reveal";
 import { SHOP } from "./shop";
 
-export function ContactBand() {
+interface ContactBandProps {
+  showWalkInNote?: boolean;
+}
+
+export function ContactBand({ showWalkInNote = false }: ContactBandProps) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -53,6 +57,15 @@ export function ContactBand() {
               Send the details and we'll come back with a time slot and a ballpark price. Prefer to
               talk? Call the shop directly.
             </p>
+
+            {showWalkInNote && (
+              <p className="mt-5 max-w-md rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm">
+                <strong className="block font-display text-base font-bold">
+                  State inspection? No booking needed.
+                </strong>
+                Walk-ins are welcome. Just drive in during shop hours.
+              </p>
+            )}
 
             <ul className="mt-8 space-y-5">
               <li className="flex min-w-0 items-start gap-3">

@@ -25,10 +25,8 @@ export const SHOP = {
   satisfaction: 98,
   googleUrl:
     "https://www.google.com/maps/search/?api=1&query=Norwood+Gulf+707+Neponset+Street+Norwood+MA",
-  mapsEmbedUrl:
-    "https://www.google.com/maps?q=707+Neponset+Street,+Norwood,+MA+02062&output=embed",
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=707+Neponset+Street,+Norwood,+MA+02062",
+  mapsEmbedUrl: "https://www.google.com/maps?q=707+Neponset+Street,+Norwood,+MA+02062&output=embed",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=707+Neponset+Street,+Norwood,+MA+02062",
   facebookUrl: "https://www.facebook.com/norwoodgulf",
   instagramUrl: "https://www.instagram.com/norwoodgulf",
 };
@@ -37,7 +35,8 @@ export const NAV = [
   {
     label: "Why Us",
     href: "/why-us",
-    description: "Family-run since 1993, ASE-certified techs, and clear explanations before any work begins.",
+    description:
+      "Family-run since 1993, ASE-certified techs, and clear explanations before any work begins.",
   },
   {
     label: "Services",
@@ -197,6 +196,5 @@ export const SERVICE_OPTIONS = [
   "AC & Climate Control",
   "Electrical Systems",
   "Suspension & Steering",
-  "State Inspection",
   "Other / Not Sure",
 ];
